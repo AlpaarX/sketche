@@ -1,6 +1,6 @@
 <script setup>
 import { computed, nextTick, onMounted, onUnmounted, ref } from "vue";
-import { contains, corners, drawObject, hitObject, migrateStrokes, paintDraft, resizeFrame, strokeObject, textObject, textSize } from "./drawing.js";
+import { contains, corners, drawObject, hitObject, migrateStrokes, paintDraft, resizeFrame, strokeObject, textFont, textObject, textSize } from "./drawing.js";
 
 const tools = [
   { id: "select", label: "Select", key: "V", icon: "m5 3 14 10-7 1-3 7Z" },
@@ -41,6 +41,17 @@ function restorePages() {
   return { pages: [{ id: 1, objects: [] }], current: 1 };
 }
 const restored = restorePages();
+let updatedTextBounds = false;
+if (document.fonts.check(textFont)) {
+  const measure = document.createElement("canvas").getContext("2d");
+  for (const item of restored.pages) {
+    item.objects = item.objects.map((object) => {
+      if (object.tool !== "text" || object.typeface === "Caveat") return object;
+      updatedTextBounds = true;
+      return textObject(measure, object.text, object.frame, object);
+    });
+  }
+}
 const pages = ref(restored.pages);
 const current = ref(pages.value.some((page) => page.id === restored.current) ? restored.current : pages.value[0].id);
 const page = computed(() => pages.value.find((item) => item.id === current.value));
@@ -428,6 +439,7 @@ async function toggleSidebar() {
 onMounted(() => {
   observer = new ResizeObserver(resize);
   observer.observe(canvas.value);
+  if (updatedTextBounds) persist();
   window.addEventListener("keydown", keyDown);
   window.addEventListener("keyup", keyUp);
   window.addEventListener("blur", blur);

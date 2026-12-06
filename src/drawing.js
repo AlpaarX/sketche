@@ -1,6 +1,7 @@
 const ink = "#ecedf5";
 export const textSize = 24;
-const textFont = `${textSize}px Inter, system-ui, sans-serif`;
+export const textFont = `600 ${textSize}px Caveat`;
+const canvasTextFont = textFont + ", cursive";
 const eraserWidth = 38;
 const padding = 2;
 const paths = new WeakMap();
@@ -48,7 +49,7 @@ function strokePath(ctx, stroke) {
 
 function drawSource(ctx, object) {
   if (object.tool === "text") {
-    ctx.font = textFont;
+    ctx.font = canvasTextFont;
     ctx.textBaseline = "top";
     object.text.split("\n").forEach((line, index) => ctx.fillText(line, 0, index * textSize * 1.25));
   } else strokePath(ctx, object);
@@ -115,10 +116,13 @@ export const strokeObject = (stroke) => newObject(stroke, strokeBounds(stroke));
 
 export function textObject(ctx, text, point, existing) {
   const lines = text.split("\n");
-  ctx.font = textFont;
-  const width = Math.max(8, ...lines.map((line) => ctx.measureText(line).width));
-  const bounds = { x: 0, y: 0, width, height: lines.length * textSize * 1.25 };
-  const object = newObject({ tool: "text", text }, bounds);
+  ctx.font = canvasTextFont;
+  const metrics = lines.map((line) => ctx.measureText(line));
+  const overhang = Math.max(0, ...metrics.map((line) => line.actualBoundingBoxLeft));
+  const width = Math.max(8, ...metrics.map((line) => Math.max(line.width, line.actualBoundingBoxRight))) + overhang;
+  const bounds = { x: -overhang, y: 0, width, height: lines.length * textSize * 1.25 };
+  const typeface = document.fonts.check(textFont) ? "Caveat" : undefined;
+  const object = newObject({ tool: "text", text, typeface }, bounds);
   if (existing) {
     object.id = existing.id;
     object.frame = {
