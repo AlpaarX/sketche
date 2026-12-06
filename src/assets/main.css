@@ -194,17 +194,71 @@ kbd {
 
 .canvas:focus { outline: none; }
 .canvas.text-cursor:not(.can-pan):not(.panning) { cursor: text; }
-.text-input {
+.text-editor {
   position: absolute;
-  width: min(250px, 60vw);
-  min-height: 2em;
-  padding: 4px 6px;
+  left: var(--editor-x);
+  top: var(--editor-y);
+  max-width: max(32px, calc(100% - var(--editor-x) - 8px));
+  max-height: max(1.25em, calc(100% - var(--editor-y) - 8px));
+  min-width: 1.5em;
   color: #ecedf5;
   font-family: "Caveat", cursive;
   font-weight: 600;
   line-height: 1.25;
-  border: 1px solid var(--accent);
-  border-radius: 5px;
-  background: var(--panel);
-  resize: both;
+  overflow: hidden;
 }
+
+.text-measure {
+  padding: 0 .16em 0 0;
+  white-space: pre;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.caret-anchor {
+  position: relative;
+  display: inline-block;
+  width: 0;
+  height: 1.25em;
+  vertical-align: top;
+}
+
+.text-editor:focus-within .caret-anchor.blinking::after {
+  content: "";
+  position: absolute;
+  inset: .12em auto .12em 0;
+  width: max(1px, .06em);
+  border-radius: 1px;
+  background: currentColor;
+  visibility: visible;
+  animation: caret-blink 1.15s ease-in-out infinite;
+}
+
+@keyframes caret-blink {
+  0%, 36%, 100% { opacity: 1; }
+  68%, 77% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .text-editor:focus-within .caret-anchor.blinking::after { animation: none; }
+}
+
+.text-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0 .16em 0 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: inherit;
+  caret-color: transparent;
+  font: inherit;
+  resize: none;
+  scrollbar-width: none;
+  overflow: hidden;
+}
+
+.text-editor.composing .text-input { caret-color: currentColor; }

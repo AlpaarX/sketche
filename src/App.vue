@@ -1,5 +1,6 @@
 <script setup>
 import { computed, nextTick, onMounted, onUnmounted, ref } from "vue";
+import CanvasTextEditor from "./CanvasTextEditor.vue";
 import { contains, corners, drawObject, hitObject, migrateStrokes, paintDraft, resizeFrame, strokeObject, textFont, textObject, textSize } from "./drawing.js";
 
 const tools = [
@@ -59,7 +60,6 @@ const sidebar = ref(false);
 const menuButton = ref(null);
 const newPageButton = ref(null);
 const canvas = ref(null);
-const textInput = ref(null);
 const textEdit = ref(null);
 const selected = ref("brush");
 const selectedObject = ref(null);
@@ -212,7 +212,7 @@ function changeTool(tool) {
   render();
 }
 
-async function beginText(point, object = null) {
+function beginText(point, object = null) {
   const source = object?.frame ?? point;
   textEdit.value = {
     object, x: source.x, y: source.y, value: object?.text ?? "",
@@ -221,8 +221,6 @@ async function beginText(point, object = null) {
     size: textSize * zoom.value * (object ? object.frame.height / object.bounds.height : 1),
   };
   render();
-  await nextTick();
-  textInput.value?.focus();
 }
 function closeText(save) {
   const edit = textEdit.value;
@@ -476,21 +474,15 @@ onUnmounted(() => {
       :style="{ left: cursor.x + 'px', top: cursor.y + 'px', width: '16px', height: '16px' }"
     ></div>
 
-    <textarea
+    <CanvasTextEditor
       v-if="textEdit"
-      ref="textInput"
       v-model="textEdit.value"
-      class="text-input"
-      :style="{ left: textEdit.left + 'px', top: textEdit.top + 'px', fontSize: textEdit.size + 'px' }"
-      aria-label="Canvas text"
-      placeholder="Type text"
-      title="Click outside or press Ctrl+Enter to finish"
-      wrap="off"
-      @blur="closeText(true)"
-      @keydown.esc.stop.prevent="closeText(false)"
-      @keydown.ctrl.enter.stop.prevent="closeText(true)"
-      @keydown.meta.enter.stop.prevent="closeText(true)"
-    ></textarea>
+      :left="textEdit.left"
+      :top="textEdit.top"
+      :size="textEdit.size"
+      @commit="closeText(true)"
+      @cancel="closeText(false)"
+    />
 
     <header class="top-bar">
       <button
