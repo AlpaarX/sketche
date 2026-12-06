@@ -180,7 +180,7 @@ kbd {
   .top-bar { grid-template-columns: 1fr 1fr; }
   .tool-group { grid-column: 1 / -1; grid-row: 2; justify-self: center; }
   .export-button { grid-column: 2; grid-row: 1; }
-  .tool-button { width: 36px; }
+  .tool-button { width: clamp(25px, calc((100vw - 60px) / 9), 36px); }
   .page-sidebar { top: 127px; bottom: 62px; }
 }
 
@@ -198,9 +198,4 @@ kbd {
   border-radius: 5px;
   background: var(--panel);
   resize: both;
-}
-
-@media (max-width: 350px) {
-  .tool-button { width: 29px; }
-  .toolbar { gap: 2px; }
 }
