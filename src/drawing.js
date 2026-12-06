@@ -1,6 +1,7 @@
 const ink = "#ecedf5";
 export const textSize = 24;
-export const textFont = `600 ${textSize}px Caveat`;
+export const textTypeface = "Playpen Sans";
+export const textFont = `500 ${textSize}px "${textTypeface}"`;
 const canvasTextFont = textFont + ", cursive";
 const eraserWidth = 38;
 const padding = 2;
@@ -121,7 +122,7 @@ export function textObject(ctx, text, point, existing) {
   const overhang = Math.max(0, ...metrics.map((line) => line.actualBoundingBoxLeft));
   const width = Math.max(8, ...metrics.map((line) => Math.max(line.width, line.actualBoundingBoxRight))) + overhang;
   const bounds = { x: -overhang, y: 0, width, height: lines.length * textSize * 1.25 };
-  const typeface = document.fonts.check(textFont) ? "Caveat" : undefined;
+  const typeface = document.fonts.check(textFont) ? textTypeface : undefined;
   const object = newObject({ tool: "text", text, typeface }, bounds);
   if (existing) {
     object.id = existing.id;

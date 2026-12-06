@@ -1,7 +1,7 @@
 <script setup>
 import { computed, nextTick, onMounted, onUnmounted, ref } from "vue";
 import CanvasTextEditor from "./CanvasTextEditor.vue";
-import { contains, corners, drawObject, hitObject, migrateStrokes, paintDraft, resizeFrame, strokeObject, textFont, textObject, textSize } from "./drawing.js";
+import { contains, corners, drawObject, hitObject, migrateStrokes, paintDraft, resizeFrame, strokeObject, textFont, textObject, textSize, textTypeface } from "./drawing.js";
 
 const tools = [
   { id: "select", label: "Select", key: "V", icon: "m5 3 14 10-7 1-3 7Z" },
@@ -47,7 +47,7 @@ if (document.fonts.check(textFont)) {
   const measure = document.createElement("canvas").getContext("2d");
   for (const item of restored.pages) {
     item.objects = item.objects.map((object) => {
-      if (object.tool !== "text" || object.typeface === "Caveat") return object;
+      if (object.tool !== "text" || object.typeface === textTypeface) return object;
       updatedTextBounds = true;
       return textObject(measure, object.text, object.frame, object);
     });

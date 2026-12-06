@@ -1,8 +1,8 @@
 @font-face {
-  font-family: "Caveat";
-  src: url("./fonts/Caveat.woff2") format("woff2");
+  font-family: "Playpen Sans";
+  src: url("./fonts/PlaypenSans-Medium.woff2") format("woff2");
   font-style: normal;
-  font-weight: 400 700;
+  font-weight: 500;
   font-display: swap;
 }
 
@@ -202,8 +202,8 @@ kbd {
   max-height: max(1.25em, calc(100% - var(--editor-y) - 8px));
   min-width: 1.5em;
   color: #ecedf5;
-  font-family: "Caveat", cursive;
-  font-weight: 600;
+  font-family: "Playpen Sans", cursive;
+  font-weight: 500;
   line-height: 1.25;
   overflow: hidden;
 }
